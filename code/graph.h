@@ -1,42 +1,30 @@
 #ifndef CODE_GRAPH_H_
 #define CODE_GRAPH_H_
 
-#define SAT_NUM 114 //節點數量
-#define MAX 114 //節點數量
-#define SAT_LINE 186    //txt行數
-#define EDGE_DISTANCE 2000  //邊最大距離
-#define infinity 99999
+#include <stdbool.h>
+#include <stddef.h>
 
+typedef struct {
+    double x;
+    double y;
+    double z;
+} Position;
 
-typedef struct Node{
-    int node_site;
-    char dd[3];
-    char MM[4];
-    char yy[5];
-    char date[13];
-    double x, y, z;
-    struct Node* txt_next;
-    struct Node* next;
-}Node;
+typedef struct Graph Graph;
 
-typedef struct Graph{
-    int graph_id;
-    int* visited;
-    Node** adjList;
-    int* distance;
-}Graph;
+/* positions[0] belongs to satellite 1. The graph keeps its own copy. */
+Graph *graph_create(const Position positions[], size_t satellite_count,
+                    double max_distance);
+void graph_destroy(Graph *graph);
+size_t graph_edge_count(const Graph *graph);
 
+void graph_print_distances(const Graph *graph);
+void graph_print_adjacency(const Graph *graph);
+void graph_print_neighbors(const Graph *graph, size_t satellite_id);
 
+/* Satellite IDs range from 1 to the number of vertices. A search returns
+   false on invalid input or allocation failure. */
+bool graph_print_dfs(const Graph *graph, size_t start_id);
+bool graph_print_shortest_path(const Graph *graph, size_t start_id, size_t end_id);
 
-Graph* creategraph(int size);
-void read_txt(const char* filename, Node*, int txt_line, int i);
-void create_adjlist(Graph*,Node*);
-void printAdjList(Graph*);
-void sat_distance(Graph*,Node*);
-void Selected_sat_distance(Graph*,Node*,int);
-
-void DFS(struct Graph*, int);
-void init(Graph*);
-void dijkstra(double [SAT_NUM+1][SAT_NUM+1], int ,int);
-void Create_Edge(Graph*, Node*, double [SAT_NUM+1][SAT_NUM+1]);
-#endif // CODE_GRAPH_H_ 
+#endif
